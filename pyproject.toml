@@ -1,0 +1,32 @@
+[project]
+name = "speech-to-text-playground"
+version = "0.1.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.116,<1",
+    "pydantic-settings>=2.0,<3",
+    "uvicorn[standard]>=0.35,<1",
+    "python-multipart>=0.0.20,<1",
+    "transformers>=5.0,<6",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "soundfile>=0.13",
+    "torch>=2.6",
+    "accelerate>=1.15.0",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
