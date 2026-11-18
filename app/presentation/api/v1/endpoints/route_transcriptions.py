@@ -1,4 +1,5 @@
 import asyncio
+import time
 from enum import StrEnum
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -22,6 +23,7 @@ async def transcribe(
     file: UploadFile = File(...),
     model: ModelName = Form(ModelName.QWEN),
 ):
+    started_at = time.perf_counter()
     settings = get_settings()
     model_name = model.value
     if model_name not in MODEL_IDS:
@@ -45,7 +47,8 @@ async def transcribe(
         try:
             async for fragment in _service.stream(waveform, sample_rate, model_name):
                 yield format_sse("segment", {"text": fragment, "model": model_name})
-            yield format_sse("done", {"model": model_name})
+            duration_ms = round((time.perf_counter() - started_at) * 1000)
+            yield format_sse("done", {"model": model_name, "duration_ms": duration_ms})
         except Exception:
             yield format_sse("error", {"code": "transcription_failed", "message": "Transcription failed"})
 

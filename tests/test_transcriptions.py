@@ -99,7 +99,7 @@ def test_transcription_endpoint_defaults_to_qwen_and_streams_segments(monkeypatc
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     assert 'event: segment\ndata: {"text":"Xin ","model":"qwen3-asr"}' in response.text
-    assert 'event: done\ndata: {"model":"qwen3-asr"}' in response.text
+    assert 'event: done\ndata: {"model":"qwen3-asr","duration_ms":' in response.text
 
 
 def test_transcription_endpoint_rejects_unknown_model(monkeypatch):
